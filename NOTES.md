@@ -1,8 +1,8 @@
 # NOTES
 
-- Current project: `landing-page/` — the "Breakthrough Author Live" page, rebuilt from the sample in `brief/`.
-- Done: all 11 sections (hero, sound familiar, about, results, why books fail, 4 weeks, bonuses, price, who it's for, FAQ, closing), matching the sample colours, fonts and layout. Phones first, then wide screens.
-- Done: Sonia Jain's photo is in the About section (`landing-page/sonia.jpg`), and the name on the page is now Sonia Jain (About heading, About text, closing line).
-- Done: the top bar shows only the logo and the ☰ button, like the sample, at every screen size.
-- Next: student's choice — e.g. their own project in `my-project/`, or small tweaks to this page.
+- Current project: `landing-page/` — the "Breakthrough Author Live" page in `landing-page/index.html`.
+- Done: rebuilt to match the real page (https://go.coachfoundation.com/breakthrough-author-live-47) — same sections, same words, same colours, same fonts, price now $1 instead of $47.
+- Done: Sonia Jain's name and photo are in the page (`landing-page/sonia.jpg`); the top bar has links plus a gold button on wide screens and a ☰ button on phones; there is a checkout form that looks real but does not charge or send anything.
+- Done: the old screenshot the student dropped at the top level was moved to `landing-page/screenshot-old.png`.
+- Next: the student's choice — small tweaks here, or start their own project in `my-project/`.
 - Live link: https://aishift-test.github.io/it2-s025/landing-page/

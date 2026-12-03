@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  /* ---- 1. Menu button (phones) ---- */
+  /* ---- 1. Menu button ---- */
   var nav = document.getElementById("nav");
   var toggle = document.getElementById("navToggle");
   var menu = document.getElementById("navMenu");
@@ -47,29 +47,7 @@
     });
   }
 
-  /* ---- 3. Sticky button at the bottom ---- */
-  var bar = document.getElementById("stickybar");
-  var join = document.getElementById("join");
-
-  var updateBar = function () {
-    if (!bar) return;
-
-    var pastHero = window.scrollY > 620;
-    var atPrice = false;
-
-    if (join) {
-      var box = join.getBoundingClientRect();
-      atPrice = box.top < window.innerHeight * 0.75 && box.bottom > 0;
-    }
-
-    bar.setAttribute("data-show", pastHero && !atPrice ? "true" : "false");
-  };
-
-  window.addEventListener("scroll", updateBar, { passive: true });
-  window.addEventListener("resize", updateBar);
-  updateBar();
-
-  /* ---- 4. Footer year ---- */
+  /* ---- 3. Footer year ---- */
   var year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
 })();
