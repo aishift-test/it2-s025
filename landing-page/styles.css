@@ -60,7 +60,7 @@ p:last-child { margin-bottom: 0; }
 a { color: inherit; }
 
 .gold { color: var(--gold); }
-.bad  { color: var(--pink); }
+.bad  { color: #8b2e3b; }
 
 b, strong { font-weight: 700; }
 
@@ -88,7 +88,7 @@ b, strong { font-weight: 700; }
   color: #000;
 }
 
-.s-title--sf { font-weight: 900; }
+.s-title--sf { font-weight: 900; font-size: 22px; }
 
 .section--navy .s-title { color: #fff; }
 
@@ -241,7 +241,7 @@ b, strong { font-weight: 700; }
 }
 
 .hero h1 {
-  font-size: clamp(28px, 5.9vw, 48px);
+  font-size: clamp(22px, 5.6vw, 48px);
   color: #fff;
   margin-bottom: 20px;
 }
@@ -416,7 +416,7 @@ b, strong { font-weight: 700; }
   object-position: center 8%;
 }
 
-.about p { color: var(--on-dark-dim); }
+.about p { font-size: 15px; color: rgba(255, 255, 255, 0.75); }
 .about p b { color: var(--gold-light); font-weight: 600; }
 
 .stats {
@@ -443,7 +443,8 @@ b, strong { font-weight: 700; }
 
 .stat__label {
   margin: 10px 0 0;
-  font-size: 0.68rem;
+  font-size: 12px;
+  font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--on-dark-dim);
@@ -481,8 +482,8 @@ b, strong { font-weight: 700; }
   font-family: "Cormorant Garamond", Georgia, serif;
   font-style: italic;
   color: #2d2d2d;
-  font-size: 19px;
-  line-height: 1.4;
+  font-size: 16px;
+  line-height: 1.45;
   margin-bottom: 20px;
 }
 
@@ -517,7 +518,7 @@ b, strong { font-weight: 700; }
   font-family: "Cormorant Garamond", Georgia, serif;
   font-style: italic;
   color: var(--gold-deep);
-  font-size: 19px;
+  font-size: 16px;
 }
 
 /* ---------- why books fail ---------- */
@@ -567,7 +568,7 @@ b, strong { font-weight: 700; }
 }
 
 .week__art {
-  background: var(--navy);
+  background: #2f4167;
   display: grid;
   place-items: center;
   padding: 28px 20px;
@@ -591,10 +592,10 @@ b, strong { font-weight: 700; }
 .week p { font-size: 0.98rem; color: var(--ink-muted); margin-bottom: 12px; }
 
 .week p.week__value {
-  font-weight: 700;
-  color: var(--gold-deep);
+  font-weight: 600;
+  color: #c9a646;
   margin: 0;
-  font-size: 1rem;
+  font-size: 15px;
 }
 
 /* ---------- bonuses ---------- */
@@ -837,7 +838,7 @@ b, strong { font-weight: 700; }
 
 .guarantee {
   text-align: center;
-  background: #f1ede3;
+  background: #f7f2e7;
   border-radius: 12px;
   padding: 30px 24px;
 }
@@ -860,17 +861,16 @@ b, strong { font-weight: 700; }
 .fit { display: grid; gap: 22px; }
 
 .fit__col {
-  background: var(--navy-panel);
+  background: #26354e;
   border-radius: 12px;
   padding: 28px 24px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.10);
 }
 
-.fit__col--yes { border-top: 3px solid var(--green); }
-.fit__col--no  { border-top: 3px solid var(--pink); }
-
 .fit__col h3 {
+  font-family: "Playfair Display", Georgia, serif;
   font-size: 21px;
+  font-weight: 700;
   margin-bottom: 18px;
   display: flex;
   align-items: baseline;
@@ -887,8 +887,9 @@ b, strong { font-weight: 700; }
 .fit__col li {
   position: relative;
   padding-left: 26px;
-  font-size: 0.97rem;
-  color: var(--on-dark);
+  font-size: 15px;
+  line-height: 1.5;
+  color: #fff;
 }
 
 .fit__col li::before {
@@ -971,10 +972,10 @@ b, strong { font-weight: 700; }
 }
 
 .closing__sign {
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: "Cormorant Garamond", Georgia, serif;
   font-style: italic;
-  color: var(--gold-light);
-  font-size: 1.06rem;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 16px;
   margin: 34px 0 0;
   line-height: 1.6;
 }
@@ -1057,8 +1058,8 @@ b, strong { font-weight: 700; }
   .bonus h3  { font-size: 19px; }
   .faq summary { font-size: 18px; font-weight: 600; }
   .guarantee h3 { font-size: 25px; }
-  .pain li { font-size: 19px; }
-  .card__quote, .card__foot { font-size: 20px; }
+  .s-title--sf { font-size: 45px; }
+  .closing-line { font-size: 24px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
