@@ -370,14 +370,6 @@ a { color: inherit; }
   object-position: center 22%;
 }
 
-.about__name {
-  font-family: "Playfair Display", Georgia, serif;
-  font-size: 1.05rem;
-  letter-spacing: 0.04em;
-  color: var(--gold-bright);
-  margin: 14px 0 0;
-}
-
 .about h2 {
   font-size: clamp(1.5rem, 5.6vw, 1.95rem);
   color: #fff;
@@ -849,9 +841,9 @@ a { color: inherit; }
 
   .stats { gap: 18px; }
 
-  .nav__toggle { display: none; }
-  .nav__menu { display: flex !important; flex-basis: auto; gap: 26px; padding: 0; }
-  .nav__menu a { border: 0; padding: 0; font-size: 0.9rem; }
+  /* The menu stays behind the ☰ button, as in the sample. */
+  .nav__menu { padding: 8px 0 18px; }
+  .nav__menu a { max-width: 240px; margin-left: auto; padding: 10px 0; border-bottom: 0; }
 
   .about__photo { width: 240px; }
 }
