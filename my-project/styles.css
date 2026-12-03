@@ -526,6 +526,41 @@ svg {
   box-shadow: var(--ring);
 }
 
+/* the small form that sits beside a person: title, days, two switches */
+.mini--stack {
+  display: grid;
+  gap: var(--s-3);
+  width: 100%;
+}
+
+.mini__row { display: grid; gap: 5px; }
+
+.mini--stack input[type="text"],
+.mini--stack input[type="number"] { width: 100%; }
+
+.mini__save { display: flex; justify-content: flex-end; }
+
+/* a checkbox with a label you can tap */
+.check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink-2);
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.check input[type="checkbox"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--brand);
+}
+
 .form__preview {
   display: flex;
   align-items: center;
@@ -762,6 +797,14 @@ svg {
   .req { grid-template-columns: 1fr auto; align-items: center; }
   .req__body { min-width: 0; }
   .req__actions { justify-content: flex-end; }
+  /* title and days sit side by side, so the card stays short */
+  .mini--stack {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-3) var(--s-4);
+    max-width: 460px;
+    margin-left: auto;
+  }
+  .mini__save { grid-column: 1 / -1; }
 }
 
 @media (min-width: 1024px) {

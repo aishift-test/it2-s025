@@ -412,14 +412,10 @@
     return '<span class="avatar" aria-hidden="true">' + esc(initials(person.name)) + "</span>";
   }
 
-  function roleLabel(person) {
-    return person.role === "manager" ? "Manager" : "Employee";
-  }
-
   function personCell(person) {
     return '<span class="person">' + avatarOf(person) +
       "<span><span class=\"person__name\">" + esc(person.name) + "</span>" +
-      '<span class="person__sub">' + esc(roleLabel(person)) + "</span></span></span>";
+      '<span class="person__sub">' + esc(personTitle(person)) + "</span></span></span>";
   }
 
   function emptyState(title, text) {
@@ -801,7 +797,7 @@
     var html = "";
 
     html += '<div class="head"><h2>Requests</h2>' +
-      "<p>Only the people who report to you. The name of the person who decided is saved.</p></div>";
+      "<p>You only see the people under you. The name of the person who decided is saved.</p></div>";
 
     html += '<section class="panel">' +
       '<div class="panel__head"><div><h3>Waiting for a decision</h3>' +
@@ -811,7 +807,7 @@
       ? '<div class="list">' + waiting.map(function (r) {
           return requestCard(r, { showWho: true, canDecide: true });
         }).join("") + "</div>"
-      : emptyState("All clear", "When somebody in your team asks for leave, the request arrives here.");
+      : emptyState("All clear", "When somebody under you asks for leave, the request arrives here.");
 
     html += "</section>";
 
@@ -823,7 +819,7 @@
       ? '<div class="list">' + decided.slice(0, 12).map(function (r) {
           return requestCard(r, { showWho: true, canUndo: true });
         }).join("") + "</div>"
-      : emptyState("Nothing decided yet", "Approved and rejected requests are listed here.");
+      : emptyState("Nothing decided yet", "Approved and rejected requests from your people are listed here.");
 
     html += "</section>";
 
@@ -838,29 +834,35 @@
     var html = "";
 
     html += '<div class="head"><h2>People</h2>' +
-      "<p>Add the people in your company and give each one the number of days they get in a year.</p></div>";
+      "<p>Add the people in your company. Give each one a job title, days a year, and say who they report to.</p></div>";
 
     html += '<section class="panel">' +
       '<div class="panel__head"><div><h3>Add a person</h3>' +
       "<p>They can then sign in and ask for leave.</p></div></div>" +
       '<form class="form" data-form="addPerson" novalidate>' +
-        '<div class="form__row form__row--3">' +
+        '<div class="form__row">' +
           '<div class="field" id="field-newName">' +
             '<label for="newName">Full name <span class="must">*</span></label>' +
             '<input type="text" id="newName" name="newName" autocomplete="off" required>' +
             '<p class="error" id="err-newName"></p>' +
           "</div>" +
           '<div class="field">' +
-            '<label for="newRole">Role</label>' +
-            '<select id="newRole" name="newRole">' +
-              '<option value="employee">Employee</option>' +
-              '<option value="manager">Manager (can approve)</option>' +
-            "</select>" +
+            '<label for="newTitle">Job title</label>' +
+            '<input type="text" id="newTitle" name="newTitle" autocomplete="off" placeholder="For example: Designer">' +
           "</div>" +
+        "</div>" +
+        '<div class="form__row">' +
           '<div class="field" id="field-newDays">' +
             '<label for="newDays">Days a year <span class="must">*</span></label>' +
             '<input type="number" id="newDays" name="newDays" min="0" max="365" step="1" value="20" required>' +
             '<p class="error" id="err-newDays"></p>' +
+          "</div>" +
+          '<div class="field">' +
+            '<label for="newRole">Can approve leaves?</label>' +
+            '<select id="newRole" name="newRole">' +
+              '<option value="employee">No — they only ask for their own leave</option>' +
+              '<option value="manager">Yes — they are a manager</option>' +
+            "</select>" +
           "</div>" +
         "</div>" +
         '<div class="field">' +
@@ -871,8 +873,12 @@
               return '<option value="' + esc(p.id) + '">' + esc(p.name) + "</option>";
             }).join("") +
           "</select>" +
-          '<p class="hint">This is who looks after them. It is only used to group the dashboard.</p>' +
+          '<p class="hint">A manager only sees requests from the people below them in this line.</p>' +
         "</div>" +
+        '<label class="check">' +
+          '<input type="checkbox" name="newSeesAll"> ' +
+          "<span>Can see the whole company on the dashboard</span>" +
+        "</label>" +
         '<div class="form__actions"><button class="btn btn--primary" type="submit">Add person</button></div>' +
       "</form>" +
     "</section>";
@@ -885,24 +891,43 @@
       var p = row.person;
       var s = summaryOf(p);
       var boss = managerName(p);
+      var can = canApprove(p);
       return '<article class="req' + (row.depth ? " req--lvl" + Math.min(row.depth, 2) : "") + '">' +
         '<div class="req__body">' +
           '<div class="req__top">' +
             '<span class="person">' + avatarOf(p) +
               '<span><span class="person__name">' + esc(p.name) + "</span>" +
-              '<span class="person__sub">' + esc(roleLabel(p)) + " · " + s.approved +
+              '<span class="person__sub">' + esc(personTitle(p)) + " · " + s.approved +
               " used · " + s.left + " left</span>" +
-              (boss ? '<span class="person__sub">Reports to ' + esc(boss) + "</span>" : "") +
+              (boss ? '<span class="person__sub">Reports to ' + esc(boss) + "</span>"
+                    : '<span class="person__sub">Top of the company</span>') +
               "</span>" +
             "</span>" +
           "</div>" +
         "</div>" +
         '<div class="req__actions">' +
-          '<form class="mini" data-form="setDays" data-id="' + esc(p.id) + '">' +
-            '<label for="days-' + esc(p.id) + '">Days a year</label>' +
-            '<input type="number" id="days-' + esc(p.id) + '" name="days" min="0" max="365" step="1" value="' +
-              p.allowance + '">' +
-            '<button class="btn btn--ghost btn--sm" type="submit">Save</button>' +
+          '<form class="mini mini--stack" data-form="setPerson" data-id="' + esc(p.id) + '">' +
+            '<div class="mini__row">' +
+              '<label for="title-' + esc(p.id) + '">Job title</label>' +
+              '<input type="text" id="title-' + esc(p.id) + '" name="title" autocomplete="off" value="' +
+                esc(p.title || "") + '">' +
+            "</div>" +
+            '<div class="mini__row">' +
+              '<label for="days-' + esc(p.id) + '">Days a year</label>' +
+              '<input type="number" id="days-' + esc(p.id) + '" name="days" min="0" max="365" step="1" value="' +
+                p.allowance + '">' +
+            "</div>" +
+            '<label class="check">' +
+              '<input type="checkbox" name="canApprove"' + (can ? " checked" : "") + "> " +
+              "<span>Can approve leaves</span>" +
+            "</label>" +
+            '<label class="check">' +
+              '<input type="checkbox" name="seesAll"' + (p.seesAll ? " checked" : "") + "> " +
+              "<span>Can see the whole company</span>" +
+            "</label>" +
+            '<div class="mini__save">' +
+              '<button class="btn btn--ghost btn--sm" type="submit">Save</button>' +
+            "</div>" +
           "</form>" +
         "</div>" +
       "</article>";
@@ -1000,7 +1025,7 @@
     var person = me();
     elWorkspace.textContent = state.data.workspace || "Leave Tracker";
     elMeName.textContent = person ? person.name : "";
-    elMeRole.textContent = person ? roleLabel(person) : "";
+    elMeRole.textContent = person ? personTitle(person) : "";
 
     render();
   }
@@ -1010,7 +1035,7 @@
     elSignin.hidden = false;
 
     elWho.innerHTML = state.data.people.map(function (p) {
-      return '<option value="' + esc(p.id) + '">' + esc(p.name) + " — " + esc(roleLabel(p)) + "</option>";
+      return '<option value="' + esc(p.id) + '">' + esc(p.name) + " — " + esc(personTitle(p)) + "</option>";
     }).join("");
 
     var first = state.data.people[0];
@@ -1205,24 +1230,37 @@
     render();
   }
 
-  function setDays(personId, value) {
+  function setPerson(personId, form) {
     var person = personById(personId);
     if (!person) return;
 
-    var days = Math.round(Number(value));
+    var days = Math.round(Number(form.days.value));
     if (isNaN(days) || days < 0 || days > 365) {
       toast("Please type a whole number of days from 0 to 365.");
       return;
     }
 
+    var wasManager = person.role === "manager";
+    var isNowManager = !!form.canApprove.checked;
+
+    person.title = (form.title.value || "").trim();
     person.allowance = days;
+    person.role = isNowManager ? "manager" : "employee";
+    person.seesAll = isNowManager && !!form.seesAll.checked;
+
     writeStore(state.data);
     toast("Saved. " + person.name + " now has " + days + " days a year.");
+
+    /* a manager who stops being one cannot stay on a manager-only tab */
+    if (wasManager && !isNowManager && person.id === state.meId && state.tab !== "mine") {
+      state.tab = "mine";
+    }
     render();
   }
 
   function addPerson(form) {
     var name = (form.newName.value || "").trim();
+    var title = (form.newTitle.value || "").trim();
     var role = form.newRole.value === "manager" ? "manager" : "employee";
     var days = Math.round(Number(form.newDays.value));
     var bossId = form.newManager.value;
@@ -1254,9 +1292,11 @@
     state.data.people.push({
       id: uid("p"),
       name: name,
+      title: title,
       role: role,
       allowance: days,
-      managerId: personById(bossId) ? bossId : ""
+      managerId: personById(bossId) ? bossId : "",
+      seesAll: role === "manager" && !!form.newSeesAll.checked
     });
 
     writeStore(state.data);
@@ -1379,8 +1419,8 @@
     if (kind === "apply") { onApply(form); return; }
     if (kind === "addPerson") { addPerson(form); return; }
 
-    if (kind === "setDays") {
-      setDays(form.getAttribute("data-id"), form.days.value);
+    if (kind === "setPerson") {
+      setPerson(form.getAttribute("data-id"), form);
     }
   });
 
@@ -1392,7 +1432,7 @@
         state.sort.dir = state.sort.dir === "asc" ? "desc" : "asc";
       } else {
         state.sort.key = key;
-        state.sort.dir = key === "name" || key === "role" ? "asc" : "desc";
+        state.sort.dir = key === "name" || key === "title" ? "asc" : "desc";
       }
       var area = document.getElementById("tableArea");
       if (area) {
