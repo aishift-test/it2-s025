@@ -395,7 +395,7 @@ a { color: inherit; }
 .stat {
   background: var(--navy-panel);
   border-radius: 12px;
-  padding: 22px 12px 18px;
+  padding: 22px 8px 18px;
 }
 
 .stat__num {
@@ -408,8 +408,8 @@ a { color: inherit; }
 
 .stat__label {
   margin: 10px 0 0;
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
+  font-size: 0.6rem;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--on-dark-muted);
 }
@@ -548,8 +548,11 @@ a { color: inherit; }
 .fail__item p:last-child { margin-bottom: 0; }
 .fail__item b { color: var(--on-dark); font-weight: 600; }
 
-.fail .closing-line { color: var(--on-dark); }
-.fail .closing-line b { color: var(--gold-bright); }
+.section--navy .closing-line,
+.section--deep .closing-line { color: var(--on-dark); }
+
+.section--navy .closing-line b,
+.section--deep .closing-line b { color: var(--gold-bright); }
 
 /* ---------- weeks ---------- */
 
@@ -587,7 +590,7 @@ a { color: inherit; }
 
 .week p { font-size: 0.97rem; color: var(--ink-muted); margin-bottom: 12px; }
 
-.week__value {
+.week p.week__value {
   font-weight: 700;
   color: var(--gold-deep);
   margin: 0;
@@ -622,7 +625,12 @@ a { color: inherit; }
 .bonus h3 { font-family: inherit; font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 6px; letter-spacing: 0; }
 .bonus p { font-size: 0.93rem; color: var(--on-dark-muted); margin-bottom: 8px; }
 
-.bonus__value { font-family: "Playfair Display", Georgia, serif; font-size: 1.15rem; color: var(--gold); margin: 0; }
+.bonus p.bonus__value {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.15rem;
+  color: var(--gold);
+  margin: 0;
+}
 
 .bonus__total {
   margin: 28px 0 0;
