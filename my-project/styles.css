@@ -804,7 +804,16 @@ svg {
   .field--sort { display: grid; }
 }
 
-/* ---------- 16. very small phones ---------- */
+/* ---------- 16. text that only shows at one size ---------- */
+
+.only-narrow { display: none; }
+
+@media (max-width: 760px) {
+  .only-wide { display: none; }
+  .only-narrow { display: inline; }
+}
+
+/* ---------- 17. very small phones ---------- */
 
 @media (max-width: 480px) {
   /* make all four tabs fit without a sideways scroll */
@@ -815,7 +824,7 @@ svg {
   .topbar .pill { display: none; }
 }
 
-/* ---------- 17. reduced motion ---------- */
+/* ---------- 18. reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
