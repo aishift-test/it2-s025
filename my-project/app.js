@@ -279,6 +279,7 @@
 
   /* the people the team filter is showing */
   function peopleInTeam() {
+    if (state.team && !personById(state.team)) state.team = "";
     if (!state.team) return state.data.people.slice();
     return state.data.people.filter(function (p) {
       return isUnder(p, state.team);
@@ -374,7 +375,10 @@
     var decider = r.decidedBy ? personById(r.decidedBy) : null;
 
     var meta = dayNames(r.days);
-    if (opts.showWho) meta = who + " · " + meta;
+    if (opts.showWho) {
+      var boss = managerName(person);
+      meta = who + (boss ? " (under " + boss + ")" : "") + " · " + meta;
+    }
 
     var why = r.reason
       ? '<p class="req__why">' + esc(r.reason) + "</p>"
@@ -793,22 +797,37 @@
             '<p class="error" id="err-newDays"></p>' +
           "</div>" +
         "</div>" +
+        '<div class="field">' +
+          '<label for="newManager">Reports to</label>' +
+          '<select id="newManager" name="newManager">' +
+            '<option value="">Nobody (top of the company)</option>' +
+            state.data.people.map(function (p) {
+              return '<option value="' + esc(p.id) + '">' + esc(p.name) + "</option>";
+            }).join("") +
+          "</select>" +
+          '<p class="hint">This is who looks after them. It is only used to group the dashboard.</p>' +
+        "</div>" +
         '<div class="form__actions"><button class="btn btn--primary" type="submit">Add person</button></div>' +
       "</form>" +
     "</section>";
 
     html += '<section class="panel" style="margin-top:20px">' +
-      '<div class="panel__head"><div><h3>The team</h3><p>' + state.data.people.length + " people</p></div></div>";
+      '<div class="panel__head"><div><h3>The team</h3>' +
+      "<p>People are shown under the manager they report to.</p></div></div>";
 
-    html += '<div class="list">' + state.data.people.map(function (p) {
+    html += '<div class="list">' + peopleTree().map(function (row) {
+      var p = row.person;
       var s = summaryOf(p);
-      return '<article class="req">' +
+      var boss = managerName(p);
+      return '<article class="req' + (row.depth ? " req--lvl" + Math.min(row.depth, 2) : "") + '">' +
         '<div class="req__body">' +
           '<div class="req__top">' +
             '<span class="person">' + avatarOf(p) +
               '<span><span class="person__name">' + esc(p.name) + "</span>" +
               '<span class="person__sub">' + esc(roleLabel(p)) + " · " + s.approved +
-              " used · " + s.left + " left</span></span>" +
+              " used · " + s.left + " left</span>" +
+              (boss ? '<span class="person__sub">Reports to ' + esc(boss) + "</span>" : "") +
+              "</span>" +
             "</span>" +
           "</div>" +
         "</div>" +
@@ -1134,6 +1153,7 @@
     var name = (form.newName.value || "").trim();
     var role = form.newRole.value === "manager" ? "manager" : "employee";
     var days = Math.round(Number(form.newDays.value));
+    var bossId = form.newManager.value;
 
     var bad = false;
     setFieldError("field-newName", "err-newName", "");
@@ -1159,7 +1179,14 @@
 
     if (bad) return;
 
-    state.data.people.push({ id: uid("p"), name: name, role: role, allowance: days });
+    state.data.people.push({
+      id: uid("p"),
+      name: name,
+      role: role,
+      allowance: days,
+      managerId: personById(bossId) ? bossId : ""
+    });
+
     writeStore(state.data);
     toast(name + " was added.");
     render();
@@ -1170,11 +1197,12 @@
      --------------------------------------------------------- */
 
   function csvText() {
-    var rows = dashboardRows();
-    var lines = [["Name", "Role", "Days a year", "Approved", "Waiting", "Days left"]];
+    /* the whole team, even if a name is typed in the search box */
+    var rows = dashboardRows(false);
+    var lines = [["Name", "Role", "Reports to", "Days a year", "Approved", "Waiting", "Days left"]];
 
     rows.forEach(function (r) {
-      lines.push([r.name, r.role, r.allowance, r.approved, r.pending, r.left]);
+      lines.push([r.name, r.role, r.reportsTo, r.allowance, r.approved, r.pending, r.left]);
     });
 
     return lines.map(function (line) {
@@ -1216,6 +1244,8 @@
         }
         state.data = data;
         writeStore(state.data);
+        state.q = "";
+        state.team = "";
         if (!personById(state.meId)) {
           state.meId = "";
           writeMe("");
@@ -1237,6 +1267,7 @@
     state.data = makeDemoData();
     writeStore(state.data);
     state.q = "";
+    state.team = "";
     state.tab = "mine";
     toast("The demo data is back.");
     if (state.meId) { showApp(); } else { showSignin(); }
