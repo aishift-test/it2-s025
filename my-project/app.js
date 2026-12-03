@@ -119,8 +119,8 @@
      3. the data
      --------------------------------------------------------- */
 
-  var STORE_KEY = "leaveTracker.v2";
-  var ME_KEY = "leaveTracker.v2.me";
+  var STORE_KEY = "leaveTracker.v3";
+  var ME_KEY = "leaveTracker.v3.me";
   var DEMO_NAME = "CF";
 
   function makeDemoData() {
@@ -132,16 +132,17 @@
       return iso(d);
     }
 
-    /* managerId says who a person reports to. "" means the top. */
+    /* managerId says who a person reports to. "" means the top.
+       seesAll says a manager may look at the whole company, not only their team. */
     var people = [
-      { id: "p-1", name: "Apurv", role: "manager", allowance: 24, managerId: "" },
-      { id: "p-2", name: "Sonia", role: "manager", allowance: 24, managerId: "p-1" },
-      { id: "p-3", name: "Bhaskar", role: "manager", allowance: 24, managerId: "" },
-      { id: "p-4", name: "Maglina", role: "employee", allowance: 20, managerId: "p-2" },
-      { id: "p-5", name: "Alex", role: "employee", allowance: 20, managerId: "p-2" },
-      { id: "p-6", name: "Anupam", role: "employee", allowance: 20, managerId: "p-2" },
-      { id: "p-7", name: "Bill", role: "employee", allowance: 18, managerId: "p-3" },
-      { id: "p-8", name: "Dikshant", role: "employee", allowance: 22, managerId: "p-3" }
+      { id: "p-1", name: "Apurv", title: "Founder", role: "manager", allowance: 24, managerId: "", seesAll: true },
+      { id: "p-2", name: "Sonia", title: "GM", role: "manager", allowance: 24, managerId: "p-1", seesAll: true },
+      { id: "p-3", name: "Bhaskar", title: "Deliverables Manager", role: "manager", allowance: 24, managerId: "", seesAll: false },
+      { id: "p-4", name: "Maglina", title: "", role: "employee", allowance: 20, managerId: "p-2", seesAll: false },
+      { id: "p-5", name: "Alex", title: "", role: "employee", allowance: 20, managerId: "p-2", seesAll: false },
+      { id: "p-6", name: "Anupam", title: "", role: "employee", allowance: 20, managerId: "p-2", seesAll: false },
+      { id: "p-7", name: "Bill", title: "", role: "employee", allowance: 18, managerId: "p-3", seesAll: false },
+      { id: "p-8", name: "Dikshant", title: "", role: "employee", allowance: 22, managerId: "p-3", seesAll: false }
     ];
 
     function req(id, personId, from, to, status, reason, decidedBy) {
@@ -255,6 +256,17 @@
     return boss ? boss.name : "";
   }
 
+  /* what we call this person on screen */
+  function personTitle(person) {
+    if (!person) return "";
+    if (person.title) return person.title;
+    return person.role === "manager" ? "Manager" : "Employee";
+  }
+
+  function canApprove(person) {
+    return !!person && person.role === "manager";
+  }
+
   /* is this person somewhere below that manager? */
   function isUnder(person, managerId) {
     var step = person ? person.managerId : "";
@@ -268,21 +280,65 @@
     return false;
   }
 
-  /* managers who have at least one person under them, in list order */
-  function managersWithTeams() {
+  /* a manager and everybody below them: the people they look after */
+  function branchOf(manager) {
+    if (!manager) return [];
     return state.data.people.filter(function (p) {
+      return p.id === manager.id || isUnder(p, manager.id);
+    });
+  }
+
+  /* What may this person see on the dashboard?
+     Employees see only themselves. A manager sees their own team,
+     unless "sees the whole company" is ticked for them. */
+  function visiblePeople() {
+    var person = me();
+    if (!person) return [];
+    if (!canApprove(person)) return [person];
+    if (person.seesAll) return state.data.people.slice();
+    return branchOf(person);
+  }
+
+  /* Whose requests may this person approve? Their own team, and nobody else. */
+  function queueIds() {
+    var ids = {};
+    var person = me();
+    if (!person) return ids;
+    if (!canApprove(person)) {
+      ids[person.id] = true;
+      return ids;
+    }
+    branchOf(person).forEach(function (p) { ids[p.id] = true; });
+    return ids;
+  }
+
+  /* the managers whose teams this person may look at, for the Team box */
+  function teamChoices() {
+    var allowed = {};
+    visiblePeople().forEach(function (p) { allowed[p.id] = true; });
+    return state.data.people.filter(function (p) {
+      if (!allowed[p.id]) return false;
       return state.data.people.some(function (other) {
-        return other.managerId === p.id;
+        return other.managerId === p.id && allowed[other.id];
       });
     });
   }
 
   /* the people the team filter is showing */
   function peopleInTeam() {
-    if (state.team && !personById(state.team)) state.team = "";
-    if (!state.team) return state.data.people.slice();
-    return state.data.people.filter(function (p) {
-      return isUnder(p, state.team);
+    var allowed = visiblePeople();
+
+    if (state.team) {
+      var boss = personById(state.team);
+      var ok = boss && allowed.some(function (p) { return p.id === boss.id; });
+      if (!ok) state.team = "";
+    }
+
+    if (!state.team) return allowed;
+
+    var boss2 = personById(state.team);
+    return allowed.filter(function (p) {
+      return p.id === boss2.id || isUnder(p, boss2.id);
     });
   }
 
@@ -332,7 +388,10 @@
   }
 
   function pendingCount() {
-    return state.data.requests.filter(function (r) { return r.status === "pending"; }).length;
+    var ids = queueIds();
+    return state.data.requests.filter(function (r) {
+      return r.status === "pending" && ids[r.personId];
+    }).length;
   }
 
   function byStartAsc(a, b) {
@@ -379,6 +438,7 @@
       var boss = managerName(person);
       meta = who + (boss ? " (under " + boss + ")" : "") + " · " + meta;
     }
+    if (person && person.id === state.meId) meta = "Your own request · " + meta;
 
     var why = r.reason
       ? '<p class="req__why">' + esc(r.reason) + "</p>"
@@ -516,7 +576,7 @@
 
   var COLS = [
     { key: "name", label: "Name", num: false },
-    { key: "role", label: "Role", num: false },
+    { key: "title", label: "Job title", num: false },
     { key: "reportsTo", label: "Reports to", num: false },
     { key: "allowance", label: "Days a year", num: true },
     { key: "approved", label: "Approved", num: true },
@@ -530,7 +590,7 @@
       return {
         person: p,
         name: p.name,
-        role: roleLabel(p),
+        title: personTitle(p),
         reportsTo: managerName(p) || "—",
         allowance: p.allowance,
         approved: s.approved,
@@ -571,7 +631,7 @@
     { key: "approved", dir: "desc", label: "Approved (most first)" },
     { key: "pending", dir: "desc", label: "Waiting (most first)" },
     { key: "allowance", dir: "desc", label: "Days a year (most first)" },
-    { key: "role", dir: "asc", label: "Role" },
+    { key: "title", dir: "asc", label: "Job title" },
     { key: "reportsTo", dir: "asc", label: "Reports to" }
   ];
 
@@ -601,7 +661,7 @@
         var fillClass = r.approved >= r.allowance ? "bar__fill bar__fill--full" : "bar__fill";
         html += "<tr>" +
           '<td data-label="Name">' + personCell(r.person) + "</td>" +
-          '<td data-label="Role">' + esc(r.role) + "</td>" +
+          '<td data-label="Job title">' + esc(r.title) + "</td>" +
           '<td data-label="Reports to">' + esc(r.reportsTo) + "</td>" +
           '<td class="num" data-label="Days a year">' + r.allowance + "</td>" +
           '<td class="num" data-label="Approved">' + r.approved + "</td>" +
@@ -626,7 +686,7 @@
 
       html += "</tbody><tfoot><tr>" +
         '<td data-label="Total">Total</td>' +
-        '<td data-label="Role">' + rows.length + " people</td>" +
+        '<td data-label="Job title">' + rows.length + " people</td>" +
         '<td data-label="Reports to"></td>' +
         '<td class="num" data-label="Days a year">' + totalAllowance + "</td>" +
         '<td class="num" data-label="Approved">' + totalApproved + "</td>" +
@@ -658,12 +718,16 @@
       totalLeft += s.left;
     });
 
+    var viewer = me();
     var boss = state.team ? personById(state.team) : null;
-    var who = boss
-      ? "The people under " + boss.name + " in " + state.data.workspace + "."
-      : "Everybody in " + state.data.workspace + " and how many days they have left.";
+    var everyone = viewer && viewer.seesAll;
 
-    var teams = managersWithTeams();
+    var who;
+    if (boss) who = "The people under " + boss.name + " in " + state.data.workspace + ".";
+    else if (everyone) who = "Everybody in " + state.data.workspace + " and how many days they have left.";
+    else who = "Your team in " + state.data.workspace + " and how many days they have left.";
+
+    var teams = teamChoices();
 
     var html = "";
 
@@ -674,7 +738,8 @@
       html += '<div class="field field--team">' +
         '<label for="team">Team</label>' +
         '<select id="team">' +
-          '<option value=""' + (state.team ? "" : " selected") + ">Everyone</option>" +
+          '<option value=""' + (state.team ? "" : " selected") + ">" +
+            (everyone ? "Everyone" : "My whole team") + "</option>" +
           teams.map(function (m) {
             return '<option value="' + esc(m.id) + '"' + (state.team === m.id ? " selected" : "") + ">" +
               "Under " + esc(m.name) + "</option>";
@@ -727,7 +792,8 @@
      --------------------------------------------------------- */
 
   function viewRequests() {
-    var all = state.data.requests.slice();
+    var ids = queueIds();
+    var all = state.data.requests.filter(function (r) { return ids[r.personId]; });
     var waiting = all.filter(function (r) { return r.status === "pending"; }).sort(byStartAsc);
     var decided = all.filter(function (r) { return r.status !== "pending"; });
     decided.sort(function (a, b) { return (b.decidedAt || "").localeCompare(a.decidedAt || ""); });
@@ -735,7 +801,7 @@
     var html = "";
 
     html += '<div class="head"><h2>Requests</h2>' +
-      "<p>Any manager can approve or reject. The name of the person who decided is saved.</p></div>";
+      "<p>Only the people who report to you. The name of the person who decided is saved.</p></div>";
 
     html += '<section class="panel">' +
       '<div class="panel__head"><div><h3>Waiting for a decision</h3>' +
@@ -745,7 +811,7 @@
       ? '<div class="list">' + waiting.map(function (r) {
           return requestCard(r, { showWho: true, canDecide: true });
         }).join("") + "</div>"
-      : emptyState("All clear", "When somebody asks for leave, the request arrives here.");
+      : emptyState("All clear", "When somebody in your team asks for leave, the request arrives here.");
 
     html += "</section>";
 
@@ -1100,6 +1166,12 @@
     var person = me();
     if (!r || !person) return;
 
+    /* a manager may only decide for their own team */
+    if (!queueIds()[r.personId]) {
+      toast("That person does not report to you.");
+      return;
+    }
+
     r.status = status;
     r.decidedBy = person.id;
     r.decidedAt = iso(today());
@@ -1199,10 +1271,14 @@
   function csvText() {
     /* the whole team, even if a name is typed in the search box */
     var rows = dashboardRows(false);
-    var lines = [["Name", "Role", "Reports to", "Days a year", "Approved", "Waiting", "Days left"]];
+    var lines = [["Name", "Job title", "Reports to", "Can approve", "Days a year", "Approved", "Waiting", "Days left"]];
 
     rows.forEach(function (r) {
-      lines.push([r.name, r.role, r.reportsTo, r.allowance, r.approved, r.pending, r.left]);
+      lines.push([
+        r.name, r.title, r.reportsTo,
+        canApprove(r.person) ? "Yes" : "No",
+        r.allowance, r.approved, r.pending, r.left
+      ]);
     });
 
     return lines.map(function (line) {
