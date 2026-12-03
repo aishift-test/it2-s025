@@ -88,7 +88,9 @@ b, strong { font-weight: 700; }
   color: #000;
 }
 
-.s-title--sf { font-weight: 900; font-size: 22px; }
+.s-title--sf { font-weight: 900; }
+.s-title--sm { font-size: 22px; }
+.s-title--left { text-align: left; font-size: 22px; margin-bottom: 22px; }
 
 .section--navy .s-title { color: #fff; }
 
@@ -141,12 +143,12 @@ b, strong { font-weight: 700; }
 
 .closing-line {
   text-align: center;
-  font-size: 1.05rem;
+  font-size: 15px;
   margin: 34px 0 0;
   color: var(--ink);
 }
 
-.section--navy .closing-line { color: var(--on-dark); }
+.section--navy .closing-line { color: rgba(255, 255, 255, 0.85); }
 .section--navy .closing-line b { color: var(--gold-light); }
 
 /* ---------- nav ---------- */
@@ -247,8 +249,8 @@ b, strong { font-weight: 700; }
 }
 
 .hero__sub {
-  color: var(--on-dark-dim);
-  font-size: 0.93rem;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 15px;
   letter-spacing: 0.01em;
   margin: 0 0 30px;
 }
@@ -417,7 +419,7 @@ b, strong { font-weight: 700; }
 }
 
 .about p { font-size: 15px; color: rgba(255, 255, 255, 0.75); }
-.about p b { color: var(--gold-light); font-weight: 600; }
+.about p b { color: #fff; font-weight: 700; }
 
 .stats {
   display: grid;
@@ -427,7 +429,7 @@ b, strong { font-weight: 700; }
 
 .stat {
   background: var(--navy-panel);
-  border: 1px solid rgba(201, 168, 76, 0.24);
+  border: 1px solid #33405d;
   border-radius: 8px;
   padding: 22px 16px;
   text-align: center;
@@ -435,6 +437,7 @@ b, strong { font-weight: 700; }
 
 .stat__num {
   font-family: "Playfair Display", Georgia, serif;
+  font-style: italic;
   font-size: 22px;
   font-weight: 700;
   color: var(--gold);
@@ -511,7 +514,7 @@ b, strong { font-weight: 700; }
   font-weight: 700;
 }
 
-.tick b { color: var(--navy); font-weight: 700; }
+.tick b { color: var(--gold); font-weight: 400; }
 
 .card__foot {
   margin: 20px 0 0;
@@ -532,27 +535,29 @@ b, strong { font-weight: 700; }
 }
 
 .fail__x {
-  width: 32px;
-  height: 32px;
-  margin-top: 4px;
+  width: 26px;
+  height: 26px;
+  margin-top: 6px;
   border-radius: 50%;
-  background: rgba(207, 111, 124, 0.18);
-  border: 1px solid rgba(207, 111, 124, 0.5);
+  background: rgba(255, 77, 77, 0.12);
+  border: 1px solid rgba(255, 77, 77, 0.45);
   display: grid;
   place-items: center;
-  color: var(--pink);
+  color: #ff4d4d;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.78rem;
   line-height: 1;
 }
 
 .fail__item h3 {
-  font-size: 1.2rem;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 22px;
+  font-weight: 500;
   color: #fff;
   margin-bottom: 10px;
 }
 
-.fail__item p { font-size: 0.99rem; }
+.fail__item p { font-size: 15px; line-height: 1.5; color: rgba(255, 255, 255, 0.67); }
 .fail__item b { color: var(--on-dark); font-weight: 600; }
 
 /* ---------- weeks ---------- */
@@ -882,7 +887,7 @@ b, strong { font-weight: 700; }
 
 .fit__mark { font-size: 1.05rem; }
 
-.fit__col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.fit__col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
 
 .fit__col li {
   position: relative;
@@ -916,7 +921,7 @@ b, strong { font-weight: 700; }
 .faq summary {
   cursor: pointer;
   padding: 20px 52px 20px 22px;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 15px;
   color: #000;
   position: relative;
@@ -931,10 +936,10 @@ b, strong { font-weight: 700; }
   right: 22px;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 1.3rem;
+  font-size: 1.05rem;
   font-weight: 400;
   line-height: 1;
-  color: var(--gold-deep);
+  color: #8a8577;
 }
 
 .faq details[open] summary::after { content: "\2013"; }
@@ -950,24 +955,25 @@ b, strong { font-weight: 700; }
 
 .closing { text-align: center; }
 .closing__big {
-  font-size: clamp(1.5rem, 6.4vw, 2.1rem);
+  font-size: clamp(22px, 3.6vw, 45px);
   color: #fff;
   margin-bottom: 22px;
 }
 
 .closing__mid {
   font-family: "Playfair Display", Georgia, serif;
-  font-size: clamp(1.2rem, 5vw, 1.6rem);
-  color: var(--gold-light);
-  margin: 0 0 30px;
+  font-size: 15px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0 0 26px;
 }
 
-.closing p { color: var(--on-dark-dim); font-size: 1.03rem; }
+.closing p { color: rgba(255, 255, 255, 0.7); font-size: 15px; }
 
 .closing__strong {
-  font-size: 1.12rem;
+  font-size: 15px;
   color: #fff;
-  font-weight: 600;
+  font-weight: 700;
   margin-top: 24px;
 }
 
@@ -1058,8 +1064,10 @@ b, strong { font-weight: 700; }
   .bonus h3  { font-size: 19px; }
   .faq summary { font-size: 18px; font-weight: 600; }
   .guarantee h3 { font-size: 25px; }
-  .s-title--sf { font-size: 45px; }
+  .s-title--sm, .s-title--left, .closing__big { font-size: 45px; }
+  .closing p, .closing__strong, .closing__mid { font-size: 18px; }
   .closing-line { font-size: 24px; }
+  .fail__item h3 { font-size: 19px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
