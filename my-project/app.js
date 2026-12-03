@@ -119,9 +119,9 @@
      3. the data
      --------------------------------------------------------- */
 
-  var STORE_KEY = "leaveTracker.v1";
-  var ME_KEY = "leaveTracker.me";
-  var DEMO_NAME = "Northwind Studio";
+  var STORE_KEY = "leaveTracker.v2";
+  var ME_KEY = "leaveTracker.v2.me";
+  var DEMO_NAME = "CF";
 
   function makeDemoData() {
     var base = today();
@@ -132,13 +132,16 @@
       return iso(d);
     }
 
+    /* managerId says who a person reports to. "" means the top. */
     var people = [
-      { id: "p-1", name: "Aarav Mehta", role: "manager", allowance: 24 },
-      { id: "p-2", name: "Priya Nair", role: "manager", allowance: 24 },
-      { id: "p-3", name: "Daniel Okafor", role: "employee", allowance: 22 },
-      { id: "p-4", name: "Mei Lin", role: "employee", allowance: 20 },
-      { id: "p-5", name: "Tom Becker", role: "employee", allowance: 20 },
-      { id: "p-6", name: "Sara Haddad", role: "employee", allowance: 18 }
+      { id: "p-1", name: "Apurv", role: "manager", allowance: 24, managerId: "" },
+      { id: "p-2", name: "Sonia", role: "manager", allowance: 24, managerId: "p-1" },
+      { id: "p-3", name: "Bhaskar", role: "manager", allowance: 24, managerId: "" },
+      { id: "p-4", name: "Maglina", role: "employee", allowance: 20, managerId: "p-2" },
+      { id: "p-5", name: "Alex", role: "employee", allowance: 20, managerId: "p-2" },
+      { id: "p-6", name: "Anupam", role: "employee", allowance: 20, managerId: "p-2" },
+      { id: "p-7", name: "Bill", role: "employee", allowance: 18, managerId: "p-3" },
+      { id: "p-8", name: "Dikshant", role: "employee", allowance: 22, managerId: "p-3" }
     ];
 
     function req(id, personId, from, to, status, reason, decidedBy) {
@@ -157,14 +160,14 @@
     }
 
     var requests = [
-      req("r-1", "p-3", -18, -14, "approved", "Family wedding", "p-1"),
-      req("r-2", "p-4", -9, -5, "approved", "Moving house", "p-2"),
-      req("r-3", "p-5", -3, -1, "approved", "Rest after a long project", "p-1"),
-      req("r-4", "p-6", 6, 10, "approved", "Half term with the children", "p-2"),
-      req("r-5", "p-3", 12, 16, "pending", "Holiday with family", ""),
+      req("r-1", "p-4", -18, -14, "approved", "Family wedding", "p-2"),
+      req("r-2", "p-5", -9, -5, "approved", "Moving house", "p-2"),
+      req("r-3", "p-6", -3, -1, "approved", "Rest after a long project", "p-2"),
+      req("r-4", "p-7", 6, 10, "approved", "Half term with the children", "p-3"),
+      req("r-5", "p-8", 12, 16, "pending", "Holiday with family", ""),
       req("r-6", "p-4", 20, 21, "pending", "Dentist and a check-up", ""),
-      req("r-7", "p-5", -40, -38, "rejected", "Asked during our busiest week", "p-1"),
-      req("r-8", "p-6", -30, -27, "approved", "Cousin's graduation", "p-1")
+      req("r-7", "p-5", -40, -38, "rejected", "Asked during our busiest week", "p-2"),
+      req("r-8", "p-2", -30, -27, "approved", "Cousin's graduation", "p-1")
     ];
 
     return { version: 1, workspace: DEMO_NAME, people: people, requests: requests };
@@ -217,7 +220,8 @@
     meId: "",
     tab: "mine",
     sort: { key: "name", dir: "asc" },
-    q: ""
+    q: "",
+    team: ""
   };
 
   if (!readStore()) writeStore(state.data);
@@ -240,6 +244,69 @@
   function isManager() {
     var p = me();
     return !!p && p.role === "manager";
+  }
+
+  function managerOf(person) {
+    return person && person.managerId ? personById(person.managerId) : null;
+  }
+
+  function managerName(person) {
+    var boss = managerOf(person);
+    return boss ? boss.name : "";
+  }
+
+  /* is this person somewhere below that manager? */
+  function isUnder(person, managerId) {
+    var step = person ? person.managerId : "";
+    var guard = 0;
+    while (step && guard < 30) {
+      if (step === managerId) return true;
+      var boss = personById(step);
+      step = boss ? boss.managerId : "";
+      guard += 1;
+    }
+    return false;
+  }
+
+  /* managers who have at least one person under them, in list order */
+  function managersWithTeams() {
+    return state.data.people.filter(function (p) {
+      return state.data.people.some(function (other) {
+        return other.managerId === p.id;
+      });
+    });
+  }
+
+  /* the people the team filter is showing */
+  function peopleInTeam() {
+    if (!state.team) return state.data.people.slice();
+    return state.data.people.filter(function (p) {
+      return isUnder(p, state.team);
+    });
+  }
+
+  /* the people list in tree order: a manager, then the people under them */
+  function peopleTree() {
+    var out = [];
+    var seen = {};
+
+    function walk(person, depth) {
+      if (seen[person.id]) return;
+      seen[person.id] = true;
+      out.push({ person: person, depth: depth });
+      state.data.people.forEach(function (child) {
+        if (child.managerId === person.id) walk(child, depth + 1);
+      });
+    }
+
+    state.data.people.forEach(function (p) {
+      if (!p.managerId || !personById(p.managerId)) walk(p, 0);
+    });
+    state.data.people.forEach(function (p) {
+      if (!seen[p.id]) walk(p, 0);
+    });
+
+    return out;
   }
 
   /* approved, pending and left days for one person */
@@ -446,21 +513,21 @@
   var COLS = [
     { key: "name", label: "Name", num: false },
     { key: "role", label: "Role", num: false },
+    { key: "reportsTo", label: "Reports to", num: false },
     { key: "allowance", label: "Days a year", num: true },
     { key: "approved", label: "Approved", num: true },
     { key: "pending", label: "Waiting", num: true },
     { key: "left", label: "Days left", num: true }
   ];
 
-  function dashboardRows() {
-    var q = state.q.trim().toLowerCase();
-
-    var rows = state.data.people.map(function (p) {
+  function dashboardRows(useSearch) {
+    var rows = peopleInTeam().map(function (p) {
       var s = summaryOf(p);
       return {
         person: p,
         name: p.name,
         role: roleLabel(p),
+        reportsTo: managerName(p) || "—",
         allowance: p.allowance,
         approved: s.approved,
         pending: s.pending,
@@ -468,7 +535,8 @@
       };
     });
 
-    if (q) {
+    if (useSearch && state.q.trim()) {
+      var q = state.q.trim().toLowerCase();
       rows = rows.filter(function (r) {
         return r.name.toLowerCase().indexOf(q) !== -1;
       });
@@ -499,11 +567,12 @@
     { key: "approved", dir: "desc", label: "Approved (most first)" },
     { key: "pending", dir: "desc", label: "Waiting (most first)" },
     { key: "allowance", dir: "desc", label: "Days a year (most first)" },
-    { key: "role", dir: "asc", label: "Role" }
+    { key: "role", dir: "asc", label: "Role" },
+    { key: "reportsTo", dir: "asc", label: "Reports to" }
   ];
 
   function tableView() {
-    var rows = dashboardRows();
+    var rows = dashboardRows(true);
     var html = "";
 
     if (!rows.length) {
@@ -529,6 +598,7 @@
         html += "<tr>" +
           '<td data-label="Name">' + personCell(r.person) + "</td>" +
           '<td data-label="Role">' + esc(r.role) + "</td>" +
+          '<td data-label="Reports to">' + esc(r.reportsTo) + "</td>" +
           '<td class="num" data-label="Days a year">' + r.allowance + "</td>" +
           '<td class="num" data-label="Approved">' + r.approved + "</td>" +
           '<td class="num" data-label="Waiting">' + r.pending + "</td>" +
@@ -543,17 +613,17 @@
       var totalApproved = 0;
       var totalPending = 0;
       var totalLeft = 0;
-      state.data.people.forEach(function (p) {
-        var s = summaryOf(p);
-        totalAllowance += p.allowance;
-        totalApproved += s.approved;
-        totalPending += s.pending;
-        totalLeft += s.left;
+      rows.forEach(function (r) {
+        totalAllowance += r.allowance;
+        totalApproved += r.approved;
+        totalPending += r.pending;
+        totalLeft += r.left;
       });
 
       html += "</tbody><tfoot><tr>" +
         '<td data-label="Total">Total</td>' +
         '<td data-label="Role">' + rows.length + " people</td>" +
+        '<td data-label="Reports to"></td>' +
         '<td class="num" data-label="Days a year">' + totalAllowance + "</td>" +
         '<td class="num" data-label="Approved">' + totalApproved + "</td>" +
         '<td class="num" data-label="Waiting">' + totalPending + "</td>" +
@@ -563,18 +633,20 @@
 
     html += '<div class="form__actions" style="margin-top:16px">' +
       '<button class="btn btn--ghost btn--sm" type="button" data-act="csv">Download as a spreadsheet (CSV)</button>' +
-      '<span class="tablecount">Showing ' + rows.length + " of " + state.data.people.length + " people</span>" +
+      '<span class="tablecount">Showing ' + rows.length + " of " + peopleInTeam().length + " people</span>" +
       "</div>";
 
     return html;
   }
 
   function viewDashboard() {
+    var team = peopleInTeam();
+
     var totalAllowance = 0;
     var totalApproved = 0;
     var totalPending = 0;
     var totalLeft = 0;
-    state.data.people.forEach(function (p) {
+    team.forEach(function (p) {
       var s = summaryOf(p);
       totalAllowance += p.allowance;
       totalApproved += s.approved;
@@ -582,14 +654,35 @@
       totalLeft += s.left;
     });
 
+    var boss = state.team ? personById(state.team) : null;
+    var who = boss
+      ? "The people under " + boss.name + " in " + state.data.workspace + "."
+      : "Everybody in " + state.data.workspace + " and how many days they have left.";
+
+    var teams = managersWithTeams();
+
     var html = "";
 
-    html += '<div class="head"><h2>Dashboard</h2>' +
-      "<p>Everybody in " + esc(state.data.workspace) + " and how many days they have left.</p></div>";
+    html += '<div class="head head--row">' +
+      "<div><h2>Dashboard</h2><p>" + esc(who) + "</p></div>";
+
+    if (teams.length) {
+      html += '<div class="field field--team">' +
+        '<label for="team">Team</label>' +
+        '<select id="team">' +
+          '<option value=""' + (state.team ? "" : " selected") + ">Everyone</option>" +
+          teams.map(function (m) {
+            return '<option value="' + esc(m.id) + '"' + (state.team === m.id ? " selected" : "") + ">" +
+              "Under " + esc(m.name) + "</option>";
+          }).join("") +
+        "</select></div>";
+    }
+
+    html += "</div>";
 
     html += '<div class="stats">' +
       '<div class="stat"><span class="stat__label">People</span><span class="stat__value num">' +
-        state.data.people.length + "</span></div>" +
+        team.length + "</span></div>" +
       '<div class="stat stat--ok"><span class="stat__label">Approved</span><span class="stat__value num">' +
         totalApproved + "</span>" +
         '<p class="stat__foot">of ' + totalAllowance + " days a year</p></div>" +
@@ -798,6 +891,14 @@
         state.sort.dir = parts[1];
         var area = document.getElementById("tableArea");
         if (area) area.innerHTML = tableView();
+      });
+    }
+
+    var teamBox = document.getElementById("team");
+    if (teamBox) {
+      teamBox.addEventListener("change", function () {
+        state.team = teamBox.value;
+        renderMain();
       });
     }
   }
