@@ -603,8 +603,7 @@
     html += '<section class="panel" style="margin-top:24px">' +
       '<div class="panel__head">' +
         "<div><h3>Who has how many days left</h3>" +
-        '<p><span class="only-wide">Weekends are not counted. Click a heading to sort the table.</span>' +
-        '<span class="only-narrow">Weekends are not counted.</span></p></div>' +
+        "<p>Weekends are not counted. You can sort the table.</p></div>" +
         '<div class="filters">' +
           '<div class="field field--search">' +
             '<label for="search">Search a name</label>' +
