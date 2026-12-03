@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sonia Jain &mdash; My Project</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ============ TOP BAR ============ -->
+  <header class="bar" id="nav">
+    <div class="bar__inner">
+      <a class="brand" href="#top">Sonia Jain</a>
+
+      <button class="bar__toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navMenu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="bar__menu" id="navMenu">
+        <a href="#about">About</a>
+        <a href="#work">Work</a>
+        <a href="#contact" class="bar__cta">Say hello</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <div class="wrap">
+        <p class="hero__kick">My new project</p>
+        <h1>Hello, I'm Sonia Jain.</h1>
+        <p class="hero__sub">This is the starting point of my own project. It is small on purpose. We will build it up, one step at a time.</p>
+        <p class="cta"><a class="btn" href="#work">See what we can build</a></p>
+      </div>
+    </section>
+
+    <!-- ============ THREE IDEAS ============ -->
+    <section class="section" id="work">
+      <div class="wrap">
+        <h2 class="title">What we can build here</h2>
+        <p class="sub">Pick one, and I will build it for you.</p>
+
+        <div class="cards">
+          <article class="card">
+            <div class="card__icon" aria-hidden="true">&#9733;</div>
+            <h3>A page about you</h3>
+            <p>Your photo, your story, your work. A simple page you can share with anyone.</p>
+          </article>
+
+          <article class="card">
+            <div class="card__icon" aria-hidden="true">&#9998;</div>
+            <h3>A blog or a journal</h3>
+            <p>You write short posts. Each one gets its own page, and they are easy to add later.</p>
+          </article>
+
+          <article class="card">
+            <div class="card__icon" aria-hidden="true">&#9783;</div>
+            <h3>A shop or a sign-up</h3>
+            <p>Show what you offer. Add a form that looks real, like the one on your first page.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ABOUT ============ -->
+    <section class="section section--soft" id="about">
+      <div class="wrap">
+        <h2 class="title">A little about me</h2>
+        <p>I am learning to build websites. I made a landing page first, and it is still online. Now I am starting something of my own.</p>
+        <p>This page is the first step. Tell me what you want it to be, and we will build it together.</p>
+      </div>
+    </section>
+
+    <!-- ============ CONTACT ============ -->
+    <section class="section" id="contact">
+      <div class="wrap wrap--centre">
+        <h2 class="title">Say hello</h2>
+        <p class="sub">Write something here. This box does not send anything yet.</p>
+
+        <form class="form" autocomplete="off" onsubmit="return false">
+          <input type="text" placeholder="Your name" aria-label="Your name">
+          <input type="email" placeholder="Your email" aria-label="Your email">
+          <textarea rows="4" placeholder="Your message" aria-label="Your message"></textarea>
+          <button class="btn btn--full" type="button">Send</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="wrap">
+      <p>&copy; <span id="year">2026</span> Sonia Jain</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

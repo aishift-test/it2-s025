@@ -1,7 +1,7 @@
 # NOTES
 
-- Current project: `landing-page/` — the "Breakthrough Author Live" page in `landing-page/index.html`.
-- Done: matched the real page (https://go.coachfoundation.com/breakthrough-author-live-47) section by section — same words, colours, fonts, sizes, phone and desktop layouts — with Sonia Jain's name and photo, and the price changed from $47 to $1.
-- Done: the checkout form looks real but charges nothing and sends nothing. The top bar has links plus a gold button on wide screens and a ☰ button on phones.
-- Next: the student's choice — small tweaks here, or start their own project in `my-project/`.
-- Live link: https://aishift-test.github.io/it2-s025/landing-page/
+- Current project: `my-project/` — Sonia Jain's own project, starting at `my-project/index.html`. The Day 1 landing page is saved and still live at its own link, and is not touched any more.
+- Done: a first starter page — top bar with a menu (☰ on phones), a welcome section, three idea cards, an about section, and a hello form that looks real but sends nothing.
+- Next: the student picks what to build (a page about them, a blog, or a shop/sign-up) and we build that.
+- Every change is committed and pushed, so the live page updates.
+- Live link: https://aishift-test.github.io/it2-s025/my-project/
